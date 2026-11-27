@@ -1,26 +1,98 @@
 @import "tailwindcss";
 
+/* Class-based dark mode (required for the toggle) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Runtime tokens — overridable by .dark */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fafafa;
+  --surface: #ffffff;
+  --surface-muted: #f4f4f5;
+  --border: #e4e4e7;
+  --foreground: #18181b;
+  --muted-foreground: #71717a;
+
+  --brand: #4f46e5;            /* indigo-600 */
+  --brand-foreground: #ffffff;
+  --brand-subtle: #eef2ff;     /* indigo-50 */
+
+  --positive: #047857;         /* emerald-700 for AA text */
+  --positive-subtle: #ecfdf5;
+
+  --warning: #b45309;          /* amber-700 for AA text */
+  --warning-subtle: #fffbeb;
+
+  --rain: #0369a1;             /* sky-700 for AA text */
+  --rain-subtle: #f0f9ff;
+
+  --uv: #6d28d9;               /* violet-700 for AA text */
+  --uv-subtle: #f5f3ff;
+
+  --wind: #0f766e;             /* teal-700 for AA text */
+  --wind-subtle: #f0fdfa;
 }
 
+.dark {
+  --background: #09090b;
+  --surface: #18181b;
+  --surface-muted: #27272a;
+  --border: #3f3f46;
+  --foreground: #fafafa;
+  --muted-foreground: #a1a1aa;
+
+  --brand: #818cf8;            /* indigo-400 */
+  --brand-foreground: #1e1b4b;
+  --brand-subtle: #1e1b4b;
+
+  --positive: #34d399;
+  --positive-subtle: #064e3b;
+
+  --warning: #fbbf24;
+  --warning-subtle: #451a03;
+
+  --rain: #38bdf8;
+  --rain-subtle: #082f49;
+
+  --uv: #a78bfa;
+  --uv-subtle: #2e1065;
+
+  --wind: #2dd4bf;
+  --wind-subtle: #042f2e;
+}
+
+/* Map tokens → Tailwind utilities (bg-brand, text-rain, etc.) */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-muted-foreground: var(--muted-foreground);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-subtle: var(--brand-subtle);
+
+  --color-positive: var(--positive);
+  --color-positive-subtle: var(--positive-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-rain: var(--rain);
+  --color-rain-subtle: var(--rain-subtle);
+  --color-uv: var(--uv);
+  --color-uv-subtle: var(--uv-subtle);
+  --color-wind: var(--wind);
+  --color-wind-subtle: var(--wind-subtle);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 0.875rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
