@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Unit, WeatherData } from "@/lib/types";
-import { mockData, mockForCity } from "@/lib/mockData";
+import { mockData } from "@/lib/mockData";
 import {
   findBestWindows,
   generateInsights,
@@ -17,10 +17,7 @@ import { SevenDayForecast } from "./SevenDayForecast";
 import { AccuracyBadge } from "./AccuracyBadge";
 import { ThemeToggle } from "./ThemeToggle";
 
-// Pure: takes raw weather data, returns it with scored hourly, computed
-// best windows, and generated insights. Lives at module level so the same
-// pipeline can be reused server-side in app/api/weather/route.ts.
-function prepare(raw: WeatherData): WeatherData {
+function prepareMock(raw: WeatherData): WeatherData {
   const hourly = scoreHours(raw.hourly);
   return {
     ...raw,
@@ -30,21 +27,58 @@ function prepare(raw: WeatherData): WeatherData {
   };
 }
 
+const DEFAULT_CITY = "Dhaka";
+
 export function Dashboard() {
   const [unit, setUnit] = useState<Unit>("C");
-  const [data, setData] = useState<WeatherData>(() => prepare(mockData)); // ←
+  const [data, setData] = useState<WeatherData>(() => prepareMock(mockData));
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSearch = useCallback((city: string) => {
-    setIsLoading(true);
-    setError(null);
-    // TODO: swap for fetch(`/api/weather?city=${encodeURIComponent(city)}`)
-    setTimeout(() => {
-      setData(prepare(mockForCity(city)));                                // ←
-      setIsLoading(false);
-    }, 400);
-  }, []);
+  // No setState before the first `await` — this is what keeps it safe to
+  // call from useEffect without triggering the set-state-in-effect rule.
+  const fetchData = useCallback(
+    async (url: string, signal?: AbortSignal) => {
+      try {
+        const res = await fetch(url, { signal });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Failed to fetch weather");
+        setData(json);
+        setError(null);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setError(err instanceof Error ? err.message : "Something went wrong");
+      } finally {
+        if (!signal?.aborted) setIsLoading(false);
+      }
+    },
+    []
+  );
+
+  // Initial fetch: no loading indicator (mock is already showing), no
+  // synchronous setState in the effect body.
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => {
+      void fetchData(
+        `/api/weather?city=${encodeURIComponent(DEFAULT_CITY)}`,
+        controller.signal
+      );
+    }, 0);
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [fetchData]);
+
+  const handleSearch = useCallback(
+    (city: string) => {
+      setIsLoading(true);
+      setError(null);
+      fetchData(`/api/weather?city=${encodeURIComponent(city)}`);
+    },
+    [fetchData]
+  );
 
   const handleLocate = useCallback(() => {
     if (!("geolocation" in navigator)) {
@@ -55,14 +89,9 @@ export function Dashboard() {
     setError(null);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setData(
-          prepare(                                                        // ←
-            mockForCity(
-              `My location (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`
-            )
-          )
+        fetchData(
+          `/api/weather?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`
         );
-        setIsLoading(false);
       },
       (err) => {
         setError(err.message || "Unable to get your location.");
@@ -70,7 +99,7 @@ export function Dashboard() {
       },
       { timeout: 10_000 }
     );
-  }, []);
+  }, [fetchData]);
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 md:py-10 space-y-4 md:space-y-6">
