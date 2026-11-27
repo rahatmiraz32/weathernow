@@ -4,48 +4,57 @@ import type { WeatherData, HourlyPoint, DailyForecast } from "@/lib/types";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const city = searchParams.get("city");
   const lat = searchParams.get("lat");
   const lon = searchParams.get("lon");
 
-  let latitude: number;
-  let longitude: number;
-  let locationName = "";
+  const latitude = Number(lat);
+  const longitude = Number(lon);
+  let locationName = searchParams.get("name")?.trim() ?? "";
 
   try {
-    // 1. Resolve coordinates
-    if (city) {
-      const geoRes = await fetch(
-        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`,
-        { next: { revalidate: 86400 } } // cache geocoding for 24h
+    if (
+      !lat ||
+      !lon ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      return NextResponse.json(
+        { error: "Valid latitude and longitude are required." },
+        { status: 400 }
       );
-      const geo = await geoRes.json();
-      if (!geo.results?.length) {
-        return NextResponse.json({ error: "City not found" }, { status: 404 });
-      }
-      latitude = geo.results[0].latitude;
-      longitude = geo.results[0].longitude;
-      locationName = `${geo.results[0].name}, ${geo.results[0].country_code}`;
-    } else if (lat && lon) {
-      latitude = Number(lat);
-      longitude = Number(lon);
-      locationName = `My location (${latitude.toFixed(2)}, ${longitude.toFixed(2)})`;
-    } else {
-      return NextResponse.json({ error: "city or lat/lon required" }, { status: 400 });
     }
 
-    // 2. Fetch weather
-    const weatherRes = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
-        `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
-        `&hourly=temperature_2m,precipitation_probability,relative_humidity_2m,wind_speed_10m,uv_index` +
-        `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
-        `&timezone=auto&forecast_days=7`,
-      { next: { revalidate: 1800 } } // cache weather for 30 min
-    );
+    if (!locationName) {
+      locationName = `My location (${latitude.toFixed(2)}, ${longitude.toFixed(2)})`;
+    }
+
+    let weatherRes: Response;
+    try {
+      weatherRes = await fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
+          `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
+          `&hourly=temperature_2m,precipitation_probability,relative_humidity_2m,wind_speed_10m,uv_index` +
+          `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
+          `&timezone=auto&forecast_days=7`,
+        { next: { revalidate: 1800 } }
+      );
+    } catch (error) {
+      console.error("[api/weather] weather fetch failed", error);
+      return NextResponse.json(
+        { error: "Weather service unavailable." },
+        { status: 502 }
+      );
+    }
 
     if (!weatherRes.ok) {
-      return NextResponse.json({ error: "Weather service unavailable" }, { status: 502 });
+      return NextResponse.json(
+        { error: "Weather service unavailable." },
+        { status: 502 }
+      );
     }
 
     const raw = await weatherRes.json();
