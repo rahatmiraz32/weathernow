@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WeatherNow
 
-## Getting Started
+WeatherNow is a decision-first weather application built with Next.js and Open-Meteo.
+It combines a weighted hourly comfort score, contextual insights, a 7-day forecast,
+and optional measured forecast accuracy.
 
-First, run the development server:
+## Features
+
+- City and browser-location search
+- Current weather and hourly/7-day forecasts
+- Three ranked, non-overlapping outdoor time windows
+- Temperature, rain, humidity, wind, and UV hourly scoring
+- Heat, rain, UV, and wind guidance
+- Celsius/Fahrenheit toggle
+- Dark mode and responsive layouts
+- Supabase-backed forecast snapshots and 7-day accuracy
+- Daily Vercel cron observation updates
+
+## Technology
+
+- Next.js App Router and React
+- TypeScript
+- Tailwind CSS
+- Recharts
+- Open-Meteo Forecast, Geocoding, and Archive APIs
+- Supabase PostgreSQL
+- Vercel Cron Jobs
+
+## Local setup
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a Supabase project.
+2. Run `supabase/migrations/202611270001_weather_forecasts.sql`.
+3. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
+4. Set `CRON_SECRET` to a long random value.
 
-## Learn More
+The service-role key must only be used on the server. Never expose it with a
+`NEXT_PUBLIC_` prefix or commit it to Git.
 
-To learn more about Next.js, take a look at the following resources:
+Without Supabase credentials, weather and location features continue to work
+and the accuracy card clearly reports that observations are being collected.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Accuracy calculation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Hourly temperature accuracy is calculated as:
 
-## Deploy on Vercel
+```text
+accuracy = 1 - |predicted - actual| / |actual|
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The result is bounded to 0-100. A zero-actual temperature is 100% only when the
+prediction is also zero. The app shows the latest available day and the mean
+accuracy across available observations.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The accuracy endpoint is `GET /api/accuracy`. It updates yesterday's observed
+temperatures from the Open-Meteo Archive API. Vercel runs it daily at 06:00 UTC
+using `vercel.json`.
+
+## Commands
+
+```bash
+npm test
+npm run lint
+npm run build
+npm start
+```
+
+## Deployment
+
+1. Push the repository to GitHub.
+2. Import it into Vercel.
+3. Add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `CRON_SECRET`.
+4. Deploy.
+5. Verify the cron in the Vercel project settings.
+
+Weather data is provided by Open-Meteo and used under the CC BY 4.0 license.

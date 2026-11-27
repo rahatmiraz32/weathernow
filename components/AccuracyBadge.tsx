@@ -17,6 +17,9 @@ export function AccuracyBadge({ accuracy }: Props) {
 
   const healthy = accuracy.rolling7Day >= 70;
   const Icon = healthy ? ShieldCheck : ShieldAlert;
+  const detail = accuracy.observations > 0
+    ? ` across ${accuracy.observations} hourly observations`
+    : "";
 
   return (
     <section
@@ -27,7 +30,7 @@ export function AccuracyBadge({ accuracy }: Props) {
       <p>
         Our forecast was{" "}
         <span className="font-semibold tabular-nums">{accuracy.rolling7Day}%</span>{" "}
-        accurate over the last 7 days.
+        accurate over the available period{detail}.
       </p>
     </section>
   );

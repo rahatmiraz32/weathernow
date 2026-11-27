@@ -50,7 +50,8 @@ export interface WeatherData {
   bestWindows: BestWindow[];
   insights: Insight[];
   accuracy: {
-    daily: number;                     // 0–100
+    daily: number | null;              // 0–100
     rolling7Day: number;
+    observations: number;
   } | null;
 }

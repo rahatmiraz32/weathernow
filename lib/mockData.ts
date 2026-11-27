@@ -70,5 +70,6 @@ export const mockData: WeatherData = {
   accuracy: {
     daily: 86,
     rolling7Day: 83,
+    observations: 168,
   },
 };

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="background" x1="8" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#312e81"/>
+      <stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="35" y1="11" x2="50" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fde68a"/>
+      <stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="cloud" x1="19" y1="28" x2="43" y2="49" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#dbeafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#background)"/>
+  <circle cx="43" cy="21" r="10" fill="url(#sun)"/>
+  <g stroke="#fde68a" stroke-linecap="round" stroke-width="2.5">
+    <path d="M43 5.5v4M43 32.5v4M27.5 21h4M54.5 21h4M32 10l2.8 2.8M51.2 29.2 54 32M54 10l-2.8 2.8"/>
+  </g>
+  <path
+    d="M17.5 47h29a8 8 0 0 0 .4-16 12 12 0 0 0-22.8-3.4A9.5 9.5 0 0 0 17.5 47Z"
+    fill="url(#cloud)"
+    stroke="#fff"
+    stroke-linejoin="round"
+    stroke-width="1.5"
+  />
+  <path d="M22 42h19" stroke="#a5b4fc" stroke-linecap="round" stroke-width="2"/>
+</svg>

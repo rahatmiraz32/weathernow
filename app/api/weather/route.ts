@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { findBestWindows, generateInsights, scoreHours } from "@/lib/scoring";
 import type { WeatherData, HourlyPoint, DailyForecast } from "@/lib/types";
+import { summarizeAccuracy, type AccuracyRow } from "@/lib/accuracy";
+import {
+  getForecastAccuracy,
+  saveForecastSnapshots,
+} from "@/lib/supabase";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -81,6 +86,31 @@ export async function GET(request: Request) {
     // 4. Score server-side
     const scoredHourly = scoreHours(hourly);
 
+    const normalizedLatitude = Number(latitude.toFixed(2));
+    const normalizedLongitude = Number(longitude.toFixed(2));
+    const currentTime = typeof raw.current.time === "string"
+      ? raw.current.time
+      : raw.hourly.time[0];
+
+    await saveForecastSnapshots(
+      scoredHourly
+        .filter((hour) => hour.time >= currentTime)
+        .map((hour) => ({
+          latitude: normalizedLatitude,
+          longitude: normalizedLongitude,
+          forecast_time: hour.time,
+          predicted_temperature: hour.temperature,
+        }))
+    );
+
+    const accuracyRows = await getForecastAccuracy(
+      normalizedLatitude,
+      normalizedLongitude
+    );
+    const accuracy = accuracyRows
+      ? summarizeAccuracy(accuracyRows as AccuracyRow[])
+      : null;
+
     const data: WeatherData = {
       locationName,
       latitude,
@@ -97,7 +127,7 @@ export async function GET(request: Request) {
       daily,
       bestWindows: findBestWindows(scoredHourly),
       insights: generateInsights(scoredHourly),
-      accuracy: null, // comes from Supabase later
+      accuracy,
     };
 
     return NextResponse.json(data);
