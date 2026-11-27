@@ -19,12 +19,12 @@ function rand(seed: number): number {
   return x - Math.floor(x);
 }
 
-function hashString(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return h;
-}
-
+/**
+ * Placeholder data used only for the first paint before the real API
+ * responds. `bestWindows` and `insights` are intentionally empty — they are
+ * computed by `prepareMock()` in Dashboard.tsx from the hourly array, so any
+ * values here would be overwritten anyway.
+ */
 export const mockData: WeatherData = {
   locationName: "Dhaka, Bangladesh",
   latitude: 23.8103,
@@ -52,7 +52,7 @@ export const mockData: WeatherData = {
       humidity: Math.round(hum),
       windSpeed: 8 + Math.round(rand(h + 1) * 4),
       uvIndex: Math.round(uv * 10) / 10,
-      score: 0, // filled by scoring engine later
+      score: 0, // filled by scoring engine
     };
   }),
 
@@ -64,40 +64,11 @@ export const mockData: WeatherData = {
     precipitationProbability: i === 3 ? 70 : 10 + i * 3,
   })),
 
-  bestWindows: [
-    { start: dateAt(7), end: dateAt(9), score: 91 },
-    { start: dateAt(17), end: dateAt(19), score: 84 },
-    { start: dateAt(6), end: dateAt(8), score: 78 },
-  ],
-
-  insights: [
-    { kind: "uv", message: "UV peaks around 1 PM — use sunscreen before noon." },
-    { kind: "rain", message: "Light rain likely between 2–6 PM — carry an umbrella." },
-  ],
+  bestWindows: [], // computed by prepareMock()
+  insights: [],    // computed by prepareMock()
 
   accuracy: {
     daily: 86,
     rolling7Day: 83,
   },
 };
-
-/**
- * Per-city mock — deterministic, so each query produces the same variation
- * on server and client. This is the seam where the real API call will plug in.
- */
-export function mockForCity(cityName: string): WeatherData {
-  const seed = hashString(cityName);
-  const tempDelta = (seed % 7) - 3; // -3..+3 °C
-  const humDelta = (seed % 11) - 5; // -5..+5 %
-
-  return {
-    ...mockData,
-    locationName: cityName,
-    current: {
-      ...mockData.current,
-      temperature: mockData.current.temperature + tempDelta,
-      feelsLike: mockData.current.feelsLike + tempDelta,
-      humidity: Math.max(0, Math.min(100, mockData.current.humidity + humDelta)),
-    },
-  };
-}

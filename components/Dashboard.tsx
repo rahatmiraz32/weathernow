@@ -101,6 +101,17 @@ export function Dashboard() {
     );
   }, [fetchData]);
 
+  // Slice to the next 24 hours from now.
+  // Times are location-local strings like "2026-11-27T14:00", so compare
+  // against a location-local "now" using the same prefix format.
+  // Falls back to the first 24 hours if no match is found.
+  const nowPrefix = new Date().toISOString().slice(0, 13);
+  const startIdx = data.hourly.findIndex((h) => h.time >= nowPrefix);
+  const upcoming = data.hourly.slice(
+    Math.max(0, startIdx),
+    Math.max(0, startIdx) + 24
+  );
+
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 md:py-10 space-y-4 md:space-y-6">
       <header className="flex items-center justify-between">
@@ -143,7 +154,7 @@ export function Dashboard() {
 
       <InsightBanner insights={data.insights} />
 
-      <HourlyTrendChart hourly={data.hourly} unit={unit} />
+      <HourlyTrendChart hourly={upcoming} unit={unit} />
 
       <SevenDayForecast daily={data.daily} unit={unit} />
 
