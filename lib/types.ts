@@ -61,12 +61,10 @@ export interface Insight {
 export interface WeatherData {
   locationName: string;
   districtId?: string;
-  divisionName?: string;
   divisionBnName?: string;
   latitude: number;
   longitude: number;
   timezone: string;
-  currentTime: string;
   current: CurrentWeather;
   hourly: HourlyPoint[];
   daily: DailyForecast[];

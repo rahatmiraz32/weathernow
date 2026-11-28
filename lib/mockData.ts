@@ -83,7 +83,6 @@ export const mockData: WeatherData = {
     windSpeedMax: 12,
   })),
 
-  currentTime: dateAt(today.getHours()),
   bestWindows: [], // computed by prepareMock()
   insights: [],    // computed by prepareMock()
 

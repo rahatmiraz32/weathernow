@@ -326,13 +326,11 @@ export async function GET(request: Request) {
     locationName,
     ...(district && {
       districtId: district.id,
-      divisionName: district.division,
       divisionBnName: district.divisionBn,
     }),
     latitude,
     longitude,
     timezone: stringOrNull(raw.timezone) ?? "Asia/Dhaka",
-    currentTime,
     current: {
       temperature: numberOrNull(currentRaw.temperature_2m),
       feelsLike: numberOrNull(currentRaw.apparent_temperature),
