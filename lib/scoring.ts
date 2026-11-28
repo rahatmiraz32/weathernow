@@ -48,11 +48,11 @@ export const WEIGHTS = {
 // ─── Hourly score ───────────────────────────────────────────────────────
 export function scoreHour(hour: HourlyPoint): number {
   const raw =
-    WEIGHTS.temp * tempComfort(hour.temperature) +
-    WEIGHTS.rain * rainComfort(hour.precipitationProbability) +
-    WEIGHTS.humidity * humidityComfort(hour.humidity) +
-    WEIGHTS.wind * windComfort(hour.windSpeed) +
-    WEIGHTS.uv * uvComfort(hour.uvIndex);
+    WEIGHTS.temp * tempComfort(hour.temperature ?? 24) +
+    WEIGHTS.rain * rainComfort(hour.precipitationProbability ?? 0) +
+    WEIGHTS.humidity * humidityComfort(hour.humidity ?? 50) +
+    WEIGHTS.wind * windComfort(hour.windSpeed ?? 0) +
+    WEIGHTS.uv * uvComfort(hour.uvIndex ?? 0);
   return Math.round(Math.max(0, Math.min(100, raw)));
 }
 
@@ -118,7 +118,7 @@ export function generateInsights(hourly: HourlyPoint[]): Insight[] {
   if (hourly.length === 0) return [];
   const insights: Insight[] = [];
 
-  const maxUv = Math.max(...hourly.map((h) => h.uvIndex));
+  const maxUv = Math.max(...hourly.map((h) => h.uvIndex ?? 0));
   if (maxUv > 7) {
     insights.push({
       kind: "uv",
@@ -126,7 +126,9 @@ export function generateInsights(hourly: HourlyPoint[]): Insight[] {
     });
   }
 
-  const maxRain = Math.max(...hourly.map((h) => h.precipitationProbability));
+  const maxRain = Math.max(
+    ...hourly.map((h) => h.precipitationProbability ?? 0)
+  );
   if (maxRain >= 50) {
     insights.push({
       kind: "rain",
@@ -134,7 +136,9 @@ export function generateInsights(hourly: HourlyPoint[]): Insight[] {
     });
   }
 
-  const maxTemp = Math.max(...hourly.map((h) => h.temperature));
+  const maxTemp = Math.max(
+    ...hourly.map((h) => h.temperature ?? Number.NEGATIVE_INFINITY)
+  );
   if (maxTemp >= 35) {
     insights.push({
       kind: "heat",
@@ -142,7 +146,7 @@ export function generateInsights(hourly: HourlyPoint[]): Insight[] {
     });
   }
 
-  const maxWind = Math.max(...hourly.map((h) => h.windSpeed));
+  const maxWind = Math.max(...hourly.map((h) => h.windSpeed ?? 0));
   if (maxWind >= 35) {
     insights.push({
       kind: "wind",

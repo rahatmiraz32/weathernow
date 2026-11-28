@@ -36,6 +36,13 @@ export const mockData: WeatherData = {
     feelsLike: 29,
     humidity: 62,
     windSpeed: 9,
+    windDirection: 180,
+    cloudCover: 25,
+    precipitation: 0,
+    rain: 0,
+    pressure: 1012,
+    uvIndex: 5,
+    isDay: true,
     weatherCode: 2,
   },
 
@@ -48,9 +55,14 @@ export const mockData: WeatherData = {
     return {
       time: dateAt(h),
       temperature: Math.round(temp * 10) / 10,
+      apparentTemperature: Math.round((temp + 1) * 10) / 10,
       precipitationProbability: rain,
+      precipitation: 0,
+      rain: 0,
       humidity: Math.round(hum),
       windSpeed: 8 + Math.round(rand(h + 1) * 4),
+      weatherCode: h >= 14 && h <= 17 ? 61 : 1,
+      isDay: h >= 6 && h < 18,
       uvIndex: Math.round(uv * 10) / 10,
       score: 0, // filled by scoring engine
     };
@@ -61,9 +73,17 @@ export const mockData: WeatherData = {
     weatherCode: i === 3 ? 61 : i === 5 ? 2 : 1, // one rainy day
     tempMax: 26 + Math.round(rand(i + 100) * 4),
     tempMin: 17 + Math.round(rand(i + 200) * 3),
+    apparentTempMax: 28 + Math.round(rand(i + 100) * 4),
+    apparentTempMin: 18 + Math.round(rand(i + 200) * 3),
     precipitationProbability: i === 3 ? 70 : 10 + i * 3,
+    precipitationSum: i === 3 ? 5 : 0,
+    sunrise: dateAt(6, i),
+    sunset: dateAt(18, i),
+    uvIndexMax: 6,
+    windSpeedMax: 12,
   })),
 
+  currentTime: dateAt(today.getHours()),
   bestWindows: [], // computed by prepareMock()
   insights: [],    // computed by prepareMock()
 

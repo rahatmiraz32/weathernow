@@ -6,8 +6,9 @@ and optional measured forecast accuracy.
 
 ## Features
 
-- City and browser-location search
+- Bilingual search across all 64 Bangladesh districts, plus city and browser-location search
 - Current weather and hourly/7-day forecasts
+- Rainfall, humidity, feels-like temperatures, wind direction, pressure, UV, sunrise, and sunset
 - Three ranked, non-overlapping outdoor time windows
 - Temperature, rain, humidity, wind, and UV hourly scoring
 - Heat, rain, UV, and wind guidance
@@ -23,6 +24,7 @@ and optional measured forecast accuracy.
 - Tailwind CSS
 - Recharts
 - Open-Meteo Forecast, Geocoding, and Archive APIs
+- `bangladesh-geojson` local Bangladesh administrative dataset
 - Supabase PostgreSQL
 - Vercel Cron Jobs
 
@@ -48,6 +50,23 @@ The service-role key must only be used on the server. Never expose it with a
 
 Without Supabase credentials, weather and location features continue to work
 and the accuracy card clearly reports that observations are being collected.
+
+## Bangladesh districts and weather API
+
+District records and their English/Bangla names, division assignments, and
+coordinates are bundled locally from the `bangladesh-geojson` package. Search
+does not call an external district service. Common older spellings are retained
+as search aliases.
+
+`GET /api/weather?district=dhaka` loads a district forecast. Coordinate requests
+for browser location are also supported, but restricted to Bangladesh bounds.
+The server calls Open-Meteo with `Asia/Dhaka`, Celsius, km/h, mm, and seven
+forecast days. The upstream forecast response is cached for 10 minutes.
+No Open-Meteo API key is required.
+
+Open-Meteo's free API is for non-commercial use and is subject to its current
+usage limits. Commercial use or applications with advertising require an
+appropriate Open-Meteo API plan. Weather attribution is displayed in the app.
 
 ## Accuracy calculation
 
@@ -82,4 +101,6 @@ npm start
 4. Deploy.
 5. Verify the cron in the Vercel project settings.
 
-Weather data is provided by Open-Meteo and used under the CC BY 4.0 license.
+Weather data is provided by Open-Meteo under CC BY 4.0. Review
+[Open-Meteo's current terms](https://open-meteo.com/en/terms) before deployment;
+the free API is limited to non-commercial use.

@@ -7,6 +7,8 @@ import {
 } from "recharts";
 import type { HourlyPoint, Unit } from "@/lib/types";
 import { formatHour, toDisplayTemp } from "@/lib/utils";
+import { getWmo } from "@/lib/wmo";
+import { Droplets, Wind } from "lucide-react";
 
 interface Props {
   hourly: HourlyPoint[];
@@ -31,8 +33,9 @@ export function HourlyTrendChart({ hourly, unit }: Props) {
 
   const chartData = hourly.map((h) => ({
     ...h,
-    label: formatHour(h.time),
-    temperature: toDisplayTemp(h.temperature, unit),
+    label: formatHour(h.time, "Asia/Dhaka"),
+    temperature:
+      h.temperature === null ? null : toDisplayTemp(h.temperature, unit),
   }));
 
   return (
@@ -104,6 +107,43 @@ export function HourlyTrendChart({ hourly, unit }: Props) {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      <ul
+        aria-label="Hourly weather details"
+        className="mt-4 flex gap-2 overflow-x-auto pb-2"
+      >
+        {hourly.map((hour) => {
+          const { label, Icon } = getWmo(
+            hour.weatherCode ?? -1,
+            hour.isDay ?? true
+          );
+          return (
+            <li
+              key={hour.time}
+              className="flex min-w-[88px] flex-col items-center gap-1.5 rounded-lg border border-border bg-background p-3 text-center"
+            >
+              <span className="text-xs text-muted-foreground">
+                {formatHour(hour.time, "Asia/Dhaka")}
+              </span>
+              <Icon className="size-5 text-brand" aria-label={label} />
+              <span className="font-mono text-sm tabular-nums">
+                {hour.temperature === null
+                  ? "—"
+                  : `${toDisplayTemp(hour.temperature, unit)}°`}
+              </span>
+              <span className="flex items-center gap-1 text-xs text-rain">
+                <Droplets className="size-3" aria-hidden />
+                {hour.precipitationProbability === null
+                  ? "—"
+                  : `${hour.precipitationProbability}%`}
+              </span>
+              <span className="flex items-center gap-1 text-xs text-wind">
+                <Wind className="size-3" aria-hidden />
+                {hour.windSpeed === null ? "—" : `${hour.windSpeed} km/h`}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
